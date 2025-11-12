@@ -2,12 +2,12 @@
 Authentication Service - Xử lý đăng nhập/đăng xuất giảng viên
 """
 from typing import Optional
-from db import Database
+
 from datetime import datetime, timedelta
 import bcrypt
 import jwt
-from db.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
-
+from backend.db.database import Database
+from backend.db.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES
 
 class AuthService:
     """Service xử lý authentication cho giảng viên"""
@@ -151,10 +151,17 @@ class AuthService:
                 self.db.connect()
             
             # Kiểm tra email đã tồn tại
-            existing = self.db.fetch_one(
-                "SELECT * FROM login WHERE email = %s OR phone = %s",
-                (email, phone)
-            )
+            # Nếu phone là None hoặc chuỗi rỗng thì chỉ kiểm tra email
+            if phone:
+                existing = self.db.fetch_one(
+                    "SELECT * FROM login WHERE email = %s OR phone = %s",
+                    (email, phone)
+                )
+            else:
+                existing = self.db.fetch_one(
+                    "SELECT * FROM login WHERE email = %s",
+                    (email,)
+                )
             
             if existing:
                 return {
@@ -166,10 +173,17 @@ class AuthService:
             hashed_password = self.hash_password(password)
             
             # Thêm giảng viên mới
-            teacher_id = self.db.execute_query(
-                "INSERT INTO login (name, email, phone, pass) VALUES (%s, %s, %s, %s)",
-                (name, email, phone, hashed_password)
-            )
+            # Nếu phone là None thì lưu NULL vào DB (nếu cột cho phép)
+            if phone:
+                teacher_id = self.db.execute_query(
+                    "INSERT INTO login (name, email, phone, pass) VALUES (%s, %s, %s, %s)",
+                    (name, email, phone, hashed_password)
+                )
+            else:
+                teacher_id = self.db.execute_query(
+                    "INSERT INTO login (name, email, pass) VALUES (%s, %s, %s)",
+                    (name, email, hashed_password)
+                )
             
             if teacher_id:
                 return {

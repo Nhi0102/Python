@@ -1,7 +1,15 @@
+import sys
+from pathlib import Path
+
+# Ensure project root is on sys.path so package imports like `frontend.*` work
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import streamlit as st
-from components.sidebar import render_auth_sidebar
-from utils.api_client import get_teacher_classes
-from utils.auth_manager import init_auth_state, check_auth, clear_auth_state
+from frontend.components.sidebar import render_auth_sidebar
+from frontend.utils.api_client import get_teacher_classes
+from frontend.utils.auth_manager import init_auth_state, check_auth, clear_auth_state
 import base64
 from pathlib import Path
 

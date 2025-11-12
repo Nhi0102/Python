@@ -13,7 +13,8 @@ from backend.db.repositories.embeddings_repo import EmbeddingRepository
 from backend.db.repositories.attendent_repo import AttendanceRepository
 from backend.core.face_app.load_embeddings import extract_face_embedding
 from backend.core.logger import get_logger
-from backend.db.config import ATTENDANCE_IMAGES_DIR
+from backend.db.config import ATTENDANCE_IMAGES_DIR, PROJECT_ROOT
+from backend.core.config import settings
 
 logger = get_logger(__name__)
 
@@ -139,22 +140,36 @@ class SmartFaceAttendance:
             # Lưu ảnh nếu có
             photo_path = None
             if face_image is not None:
-                photo_path = os.path.join(ATTENDANCE_IMAGES_DIR, filename)
+                photo_path = os.path.join(str(ATTENDANCE_IMAGES_DIR), filename)
                 cv2.imwrite(photo_path, face_image)
                 logger.info(f"✅ Lưu ảnh điểm danh: {photo_path}")
-                # Lưu đường dẫn tương đối vào DB
-                photo_path = os.path.relpath(photo_path, os.getcwd())
+                # Lưu đường dẫn relative so với PROJECT_ROOT để frontend/backend cùng hiểu
+                photo_path_rel = os.path.relpath(photo_path, str(PROJECT_ROOT))
+                photo_path = Path(photo_path_rel).as_posix()
             
             success = self.attendance_repo.insert_attendance(
                 study_id=study_id,
                 photo_path=photo_path
             )
+
+            # Build a public URL for the saved photo so frontend can fetch it easily.
+            # photo_path is stored relative to PROJECT_ROOT (e.g. 'uploads/attendance_images/..')
+            public_url = None
+            try:
+                # Prefer full URL using configured API host/port
+                host = getattr(settings.api, 'host', '127.0.0.1')
+                port = getattr(settings.api, 'port', 8000)
+                public_url = f"http://{host}:{port}/{photo_path}"
+            except Exception:
+                # Fallback to a path-only URL
+                public_url = f"/{photo_path}"
             
             if success:
                 logger.info(f"✅ Điểm danh ghi vào DB: StudyID={study_id}")
-            
-            return success
+
+            # Return tuple (success, public_url)
+            return success, public_url
 
         except Exception as e:
             logger.error(f"Error recording attendance: {e}", exc_info=True)
-            return False
+            return False, None

@@ -2,7 +2,7 @@
 Auth Manager - Quản lý authentication state và token
 """
 import streamlit as st
-from utils.api_client import verify_token
+from frontend.utils.api_client import verify_token
 import json
 
 

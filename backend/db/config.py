@@ -18,10 +18,12 @@ except Exception:
 # =========================================================
 # 1️⃣ Base setup
 # =========================================================
+# BASE_DIR points to the 'backend' folder. PROJECT_ROOT is the repository root.
 BASE_DIR = Path(__file__).resolve().parent.parent
-ENV_PATH = BASE_DIR / ".env"
+PROJECT_ROOT = BASE_DIR.parent
+ENV_PATH = PROJECT_ROOT / ".env"
 
-# Load biến môi trường từ file .env nếu có
+# Load biến môi trường từ file .env nếu có (ở project root)
 if ENV_PATH.exists():
     load_dotenv(dotenv_path=ENV_PATH)
 else:
@@ -41,9 +43,10 @@ DB_CONFIG = {
 # =========================================================
 # 3️⃣ File upload configuration
 # =========================================================
-UPLOAD_DIR = BASE_DIR / os.getenv("UPLOAD_DIR", "uploads")
-STUDENT_IMAGES_DIR = BASE_DIR / os.getenv("STUDENT_IMAGES_DIR", "uploads/student_images")
-ATTENDANCE_IMAGES_DIR = BASE_DIR / os.getenv("ATTENDANCE_IMAGES_DIR", "uploads/attendance_images")
+# Use project root 'uploads' so frontend (streamlit) and backend share the same folders
+UPLOAD_DIR = PROJECT_ROOT / os.getenv("UPLOAD_DIR", "uploads")
+STUDENT_IMAGES_DIR = PROJECT_ROOT / os.getenv("STUDENT_IMAGES_DIR", "uploads/student_images")
+ATTENDANCE_IMAGES_DIR = PROJECT_ROOT / os.getenv("ATTENDANCE_IMAGES_DIR", "uploads/attendance_images")
 
 # Tạo thư mục nếu chưa có
 for path in [UPLOAD_DIR, STUDENT_IMAGES_DIR, ATTENDANCE_IMAGES_DIR]:

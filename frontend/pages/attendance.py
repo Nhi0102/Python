@@ -5,6 +5,15 @@ from datetime import datetime
 import os
 import sys
 from pathlib import Path
+import unicodedata
+
+
+def slugify(s: str) -> str:
+    """Normalize unicode string and return ASCII-safe slug for filenames."""
+    s = unicodedata.normalize('NFKD', s)
+    s = ''.join(ch for ch in s if not unicodedata.combining(ch))
+    s = "".join(c if c.isalnum() or c in ('_', '-') else '_' for c in s)
+    return s
 
 # ===============================
 # 0️⃣ Cấu hình Path và Import
@@ -108,7 +117,6 @@ with right_col:
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown("<p style='text-align:center; font-weight:bold;'>ẢNH ĐÃ LƯU (Ảnh mẫu)</p>", unsafe_allow_html=True)
-
     # Ảnh đã lưu (mock)
     st.markdown("<div style='height:120px; background:#a00; border-radius:4px;'></div>", unsafe_allow_html=True)
 
@@ -219,10 +227,8 @@ if st.session_state.camera_on:
                 # TÌM THẤY! Chụp ảnh, lưu DB, và dừng.
                 st.success(f"✅ Nhận diện thành công: {st.session_state.recognition_data['name']}. Đang lưu ảnh...")
 
-                # 1. Chuẩn hóa tên file (Loại bỏ khoảng trắng/ký tự đặc biệt)
-                # Thay thế các ký tự không an toàn cho tên file
-                student_id_clean = "".join(
-                    c if c.isalnum() or c in ('_', '-') else '_' for c in st.session_state.recognition_data['name'])
+                # 1. Chuẩn hóa tên file (Loại bỏ dấu và ký tự đặc biệt bằng slugify)
+                student_id_clean = slugify(st.session_state.recognition_data['name'])
 
                 # 2. Tạo đường dẫn thô
                 img_name = f"attendance_{student_id_clean}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"

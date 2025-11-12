@@ -46,14 +46,14 @@ async def login(
 async def register(
     name: str = Form(...),
     email: str = Form(...),
-    phone: str = Form(...),
+    phone: Optional[str] = Form(None),
     password: str = Form(...)
 ):
     """Đăng ký giảng viên mới"""
     print(f"\n=== REGISTER REQUEST ===")
     print(f"Name: {name}")
     print(f"Email: {email}")
-    print(f"Phone: {phone}")
+    print(f"Phone: {phone!r}")
     print(f"Password length: {len(password)}")
     print("========================\n")
     

@@ -1,6 +1,6 @@
 import streamlit as st
 from pathlib import Path
-from utils.auth_manager import clear_auth_state
+from frontend.utils.auth_manager import clear_auth_state
 
 def render_auth_sidebar():
     with st.sidebar:

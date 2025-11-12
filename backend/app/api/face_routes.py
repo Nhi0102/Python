@@ -3,9 +3,9 @@ from fastapi.responses import JSONResponse
 import os, traceback, numpy as np
 from deepface import DeepFace
 from sklearn.metrics.pairwise import cosine_similarity
-from db.repositories.embeddings_repo import insert_embedding
-from core.face_app.load_embeddings import load_embeddings_from_mysql
-from db.database import get_connection
+from backend.db.repositories.embeddings_repo import EmbeddingRepository
+from backend.core.face_app.load_embeddings import load_embeddings_from_mysql
+from backend.db.database import get_connection
 
 router = APIRouter(prefix="/api/face", tags=["Face Recognition"])
 
@@ -84,7 +84,13 @@ async def finalize_register(student_code: str = Query(...), full_name: str = Que
             return JSONResponse({"status": "error", "message": "Không có ảnh nào được xử lý thành công."})
 
         avg_embedding = np.mean(embeddings, axis=0, dtype=np.float32)
-        insert_embedding(student_code, avg_embedding, photo_path=student_folder, full_name=full_name)
+        repo = EmbeddingRepository()
+        repo.insert_or_update_embedding(
+            student_code=student_code,
+            embedding=avg_embedding,
+            photo_path=student_folder,
+            full_name=full_name
+        )
 
         print(f"🎉 Đăng ký thành công cho {student_code} - {full_name}")
         return JSONResponse({"status": "success", "message": f"✅ Đăng ký thành công {full_name} ({len(embeddings)} ảnh)!"})

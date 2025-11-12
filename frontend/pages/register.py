@@ -3,8 +3,8 @@ Register Page
 """
 import streamlit as st
 from pathlib import Path
-from utils.api_client import register_teacher
-from utils.auth_manager import init_auth_state
+from frontend.utils.api_client import register_teacher
+from frontend.utils.auth_manager import init_auth_state
 
 # Khởi tạo auth state
 init_auth_state()

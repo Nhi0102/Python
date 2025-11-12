@@ -7,8 +7,8 @@ from fastapi.responses import JSONResponse
 import psutil
 import os
 from datetime import datetime
-from db.database import get_connection
-from core.logger import get_logger
+from backend.db.database import get_connection
+from backend.core.logger import get_logger
 
 logger = get_logger(__name__)
 

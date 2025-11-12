@@ -3,19 +3,20 @@ Login Page
 """
 import streamlit as st
 from pathlib import Path
-from utils.api_client import login_teacher
-from utils.auth_manager import save_auth_state, init_auth_state
+from frontend.utils.api_client import login_teacher
+from frontend.utils.auth_manager import save_auth_state, init_auth_state
 import sys
 
 # Khởi tạo auth state
 init_auth_state()
 
-# Cấu hình trang
+# ✅ Giữ nguyên, đúng chuẩn
 st.set_page_config(
     page_title="Đăng nhập - VAA",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+
 
 login_css_path = Path(__file__).parent.parent / "public" / "css" / "login.css"
 if login_css_path.exists():
